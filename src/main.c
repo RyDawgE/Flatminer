@@ -1,5 +1,5 @@
 #include "stdio.h"
-#include "miner\miner.h"
+#include "miner/miner.h"
 
 
 int main(int argc, char *argv[]) {

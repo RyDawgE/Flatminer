@@ -392,8 +392,12 @@ void generate_schema(FlatbufferFile* fb_file, FlatbufferTable* fb_table) {
     if (!is_valid_table(fb_file, fb_table->data)) return;
 
     // Open file fresh each time (overwrite)
+#ifdef _WIN32
     mkdir("schemas");
-    FILE *file = fopen(tprint(".\\schemas\\%s.fbs", fb_table->name), "w");
+#else
+    mkdir("schemas", 0755);
+#endif
+    FILE *file = fopen(tprint("./schemas/%s.fbs", fb_table->name), "w");
     if (!file) {
         perror("Error creating file");
         return;
@@ -504,8 +508,8 @@ void generate_schema(FlatbufferFile* fb_file, FlatbufferTable* fb_table) {
 
     // Reopen and prepend includes cleanly
     if (strlen(includes) > 0) {
-        FILE *original = fopen(tprint(".\\schemas\\%s.fbs", fb_table->name), "r");
-        FILE *temp = fopen(".\\schemas\\temp.fbs", "w");
+        FILE *original = fopen(tprint("./schemas/%s.fbs", fb_table->name), "r");
+        FILE *temp = fopen("./schemas/temp.fbs", "w");
 
         fprintf(temp, "%s\n", includes);
         char buffer[1024];
@@ -516,9 +520,9 @@ void generate_schema(FlatbufferFile* fb_file, FlatbufferTable* fb_table) {
         fclose(original);
         fclose(temp);
 
-        remove(tprint(".\\schemas\\%s.fbs", fb_table->name));
-        rename(".\\schemas\\temp.fbs", tprint(".\\schemas\\%s.fbs", fb_table->name));
+        remove(tprint("./schemas/%s.fbs", fb_table->name));
+        rename("./schemas/temp.fbs", tprint("./schemas/%s.fbs", fb_table->name));
     }
 
-    printf("File \\schemas\\%s.fbs created successfully.\n", fb_table->name);
+    printf("File ./schemas/%s.fbs created successfully.\n", fb_table->name);
 }
